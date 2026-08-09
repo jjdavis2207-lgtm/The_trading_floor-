@@ -8,4 +8,4 @@
 
   Do NOT put the Databento API key here. The key belongs only on the backend.
 */
-window.TTF_API_BASE = "";
+window.TTF_API_BASE = "https://the-trading-floor-api.onrender.com";
