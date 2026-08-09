@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Trading Floor</title>
+<style>
+:root{--bg:#050807;--p:#0b110e;--p2:#101813;--l:#1d2b23;--t:#f5f7f6;--m:#8e9a93;--g:#39e58b;--r:#ff6262;--gold:#dfbd5f;--blue:#5bb7ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0,#12351f,transparent 32%),#050807;color:var(--t);font:15px system-ui,sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}
+.side{position:fixed;inset:0 auto 0 0;width:245px;background:#070a08;border-right:1px solid var(--l);padding:20px 13px;overflow:auto;z-index:30}.brand{font-weight:950;letter-spacing:2px;padding:8px 12px 22px}.brand span{color:var(--g)}
+.mini{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid var(--l);border-radius:12px;margin-bottom:14px}.avatar{width:34px;height:34px;border-radius:10px;background:linear-gradient(145deg,var(--g),#125b36);display:grid;place-items:center;color:#03140b;font-weight:900}
+.nav{display:grid;gap:4px}.nav button{border:0;background:none;color:#aeb8b2;text-align:left;padding:11px;border-radius:9px}.nav button:hover,.nav button.active{background:#102018;color:#fff}.nav small{display:block;color:#5d6963;text-transform:uppercase;letter-spacing:1px;padding:16px 11px 5px}.badge{float:right;background:#17271e;color:var(--g);border-radius:9px;padding:2px 6px;font-size:10px}
+.main{margin-left:245px;padding:24px;max-width:1600px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}.mobile{display:none}.view{display:none}.view.active{display:block}
+.hero,.card{border:1px solid var(--l);background:linear-gradient(145deg,#0b110e,#080d0a);border-radius:17px}.hero{padding:42px;background:radial-gradient(circle at 90% 10%,#17482b,transparent 36%),linear-gradient(145deg,#0b130f,#07100b)}
+h1{font-size:clamp(38px,6vw,75px);line-height:.95;max-width:900px;margin:8px 0 17px}.hero p{max-width:760px;color:var(--m);line-height:1.65;font-size:17px}
+.card{padding:17px}.grid{display:grid;gap:14px}.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.section{display:flex;justify-content:space-between;align-items:center;margin:25px 0 12px}.section h2{margin:0;font-size:19px}.eyebrow{font-size:11px;color:var(--g);font-weight:900;letter-spacing:1.5px;text-transform:uppercase}.muted{color:var(--m)}
+.btn{border:1px solid var(--l);background:#101914;color:#fff;padding:10px 14px;border-radius:10px}.btn.primary{background:var(--g);color:#03150c;border-color:var(--g);font-weight:850}.btn.gold{background:#29220e;color:#f2d77e;border-color:#5b4c1d}.btn.danger{background:#2b1010;color:#ffb1b1;border-color:#542525}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:19px}
+.stat .label{font-size:12px;color:var(--m)}.stat .value{font-size:26px;font-weight:900;margin-top:4px}.green{color:var(--g)}.red{color:var(--r)}.blue{color:var(--blue)}
+.pill{border:1px solid var(--l);border-radius:999px;padding:4px 8px;font-size:10px;color:var(--m)}.table{width:100%;border-collapse:collapse}.table th,.table td{padding:11px 8px;border-bottom:1px solid var(--l);text-align:left;font-size:13px}.table th{color:#738078}.tablewrap{overflow:auto}
+.field{display:grid;gap:6px;margin-bottom:11px}.field label{font-size:12px;color:var(--m)}input,textarea,select{width:100%;background:#080d0a;color:#fff;border:1px solid var(--l);border-radius:9px;padding:10px}textarea{min-height:110px}.list{display:grid;gap:8px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:11px;border:1px solid var(--l);border-radius:10px;background:#090f0c}
+.feed{display:grid;gap:8px;max-height:400px;overflow:auto}.feed>div{padding:11px;border-left:2px solid #285139;background:#090f0c;border-radius:0 9px 9px 0}
+.market{display:grid;grid-template-columns:1fr auto}.price{font-size:22px;font-weight:900}.payment{border-color:#554718;background:linear-gradient(145deg,#171207,#0b100c)}.cash{font-size:29px;font-weight:950;color:var(--g)}
+.tvwrap{width:100%;height:620px;background:#070b08;border:1px solid var(--l);border-radius:14px;overflow:hidden;position:relative}.chart-empty{height:100%;display:grid;place-items:center;text-align:center;padding:30px}.dot{width:8px;height:8px;border-radius:50%;background:var(--g);display:inline-block;box-shadow:0 0 12px var(--g)}
+
+.market-shell{display:grid;gap:14px}
+.market-hero{display:grid;grid-template-columns:1.4fr .6fr;gap:14px}
+.market-identity{padding:20px;border:1px solid var(--l);border-radius:16px;background:radial-gradient(circle at 90% 0,#173d27,transparent 42%),linear-gradient(145deg,#0b130f,#080d0a)}
+.market-name{display:flex;align-items:center;gap:12px;font-size:28px;font-weight:950}
+.live-badge{display:inline-flex;align-items:center;gap:7px;padding:6px 10px;border-radius:999px;background:#10291b;border:1px solid #285d3e;color:var(--g);font-size:11px;font-weight:900}
+.market-sub{color:var(--m);margin-top:6px}
+.market-controls{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.seg{border:1px solid var(--l);background:#0b130f;color:#aeb8b2;padding:8px 11px;border-radius:9px;font-weight:800}
+.seg.active{background:#173421;color:#fff;border-color:#326b49}
+.market-statbar{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.market-stat{padding:14px;border:1px solid var(--l);border-radius:13px;background:#090f0c}
+.market-stat .k{font-size:10px;color:#738078;text-transform:uppercase;letter-spacing:1px}
+.market-stat .v{font-size:20px;font-weight:900;margin-top:4px}
+.chart-head{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--l);background:#080e0b}
+.chart-head .tools{display:flex;gap:6px;flex-wrap:wrap}
+.chart-card{padding:0;overflow:hidden}
+.chart-footer{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;border-top:1px solid var(--l);font-size:11px;color:var(--m)}
+.market-tip{padding:14px;border:1px solid #315c43;border-radius:14px;background:linear-gradient(145deg,#0d1c13,#09110c)}
+.market-tip strong{color:var(--g)}
+.learn-start{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;margin-bottom:14px}
+.learn-welcome{padding:20px;border:1px solid #315c43;border-radius:16px;background:radial-gradient(circle at 90% 0,#17482b,transparent 40%),linear-gradient(145deg,#0d1c13,#09110c)}
+.learn-welcome h3{font-size:24px;margin:5px 0 8px}
+.learn-welcome p{color:#c2cbc6;line-height:1.65;margin:0}
+.learn-steps{display:grid;gap:8px}
+.learn-step{display:flex;gap:11px;align-items:flex-start;padding:11px;border:1px solid var(--l);border-radius:12px;background:#090f0c}
+.learn-step .num{width:27px;height:27px;flex:0 0 27px;border-radius:9px;background:#173421;color:var(--g);display:grid;place-items:center;font-weight:950}
+.help-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px}
+.help-card{padding:14px;border:1px solid var(--l);border-radius:13px;background:#090f0c}
+.help-card b{display:block;margin-bottom:5px}.help-card span{color:var(--m);font-size:12px;line-height:1.5}
+.lesson-meta{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.lesson-level{padding:5px 8px;border-radius:999px;background:#101914;border:1px solid var(--l);font-size:10px;color:#aeb8b2}
+.visual-caption{font-size:11px;color:#748078;text-align:center;padding:8px 4px}
+@media(max-width:850px){.market-hero,.learn-start{grid-template-columns:1fr}.market-statbar{grid-template-columns:repeat(2,1fr)}.help-grid{grid-template-columns:1fr}.tvwrap{height:480px}}
+
+.student{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid var(--l);border-radius:10px}.student .avatar{width:30px;height:30px;font-size:11px}.on{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--g)}.off{margin-left:auto;width:7px;height:7px;border-radius:50%;background:#58635e}
+.toast{position:fixed;right:18px;bottom:18px;background:#10281a;border:1px solid #2b6845;padding:12px 15px;border-radius:10px;display:none;z-index:50}.toast.show{display:block}
+.modal{position:fixed;inset:0;background:#0009;display:none;place-items:center;padding:20px;z-index:60}.modal.show{display:grid}.modalbox{width:min(620px,100%);max-height:90vh;overflow:auto;background:#0a100d;border:1px solid var(--l);border-radius:18px;padding:20px}
+.lesson-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}.lesson-nav button{background:#0b130f;color:#bfc9c4;border:1px solid var(--l);padding:9px 12px;border-radius:999px}.lesson-nav button.active{background:#173421;color:#fff;border-color:#285139}
+.lesson h2{font-size:30px;margin:4px 0 8px}.lesson p{color:#b8c1bc;line-height:1.7}.lesson ul{color:#b8c1bc;line-height:1.8}.visual{background:#070b08;border:1px solid var(--l);border-radius:14px;padding:10px;overflow:hidden}.visual svg{display:block;width:100%;height:auto}
+.helpbox{border:1px solid #315c43;background:linear-gradient(145deg,#0d1c13,#09110c);border-radius:14px;padding:15px}.helpbox b{color:var(--g)}
+.small{font-size:12px}.notice{padding:10px 12px;border:1px solid #4d4018;background:#181406;border-radius:10px;color:#dfd18f}
+.kpi{font-size:13px;color:#c8d0cc}.editor-list{display:grid;gap:8px}.lesson-row{display:flex;gap:8px;align-items:center;border:1px solid var(--l);padding:10px;border-radius:10px}.lesson-row span{flex:1}.tag{font-size:10px;padding:3px 7px;border:1px solid var(--l);border-radius:999px;color:var(--m)}
+@media(max-width:850px){.side{transform:translateX(-100%);transition:.2s}.side.open{transform:none}.main{margin:0;padding:14px}.mobile{display:block}.g2,.g3,.g4{grid-template-columns:1fr}.top{position:sticky;top:0;background:#050807ee;padding:7px 0;z-index:20}.hero{padding:27px}.tvwrap{height:430px}}
+</style>
+</head>
+<body>
+<aside class="side" id="side">
+<div class="brand">THE <span>TRADING FLOOR</span></div>
+<div class="mini"><div class="avatar">JD</div><div><b>Jaidyn</b><div class="muted" style="font-size:12px">Admin · <span class="green">Online</span></div></div></div>
+<div class="nav">
+<button data-p="home">⌂ Home</button>
+<button data-p="student">▦ Student Dashboard</button>
+<button data-p="markets">◈ Live Markets</button>
+<button data-p="learn">🎓 Learning Center <span class="badge">HELP</span></button>
+<button data-p="chat">☏ Community Chat <span class="badge">LIVE</span></button>
+<button data-p="journal">✎ My Journal</button>
+<button data-p="announcements">📢 Announcements</button>
+<button data-p="resources">🔗 Resources</button>
+<button data-p="meetings">◷ Meetings</button>
+<small>ADMIN</small>
+<button data-p="students">👥 Students <span class="badge" id="pending">0</span></button>
+<button data-p="studentJournals">📓 Student Journals</button>
+<button data-p="post">📝 Post Announcement</button>
+<button data-p="manageLessons">🎓 Manage Lessons</button>
+<button data-p="manageMeetings">🗓️ Manage Meetings</button>
+<button data-p="manageLinks">🔗 Manage Links</button>
+<button data-p="payments">💵 Payments</button>
+<button data-p="settings">⚙ Settings</button>
+</div>
+</aside>
+
+<main class="main">
+<div class="top">
+<button class="btn mobile" onclick="side.classList.toggle('open')">☰</button>
+<div><b id="title">Home</b><div class="muted" style="font-size:12px"><i class="dot"></i> The Floor is open</div></div>
+<button class="btn primary" onclick="join()">Join — $20</button>
+</div>
+
+<section class="view" id="home">
+<div class="hero"><div class="eyebrow">WELCOME TO THE TRADING FLOOR</div><h1>Learn. Trade. Review. Get better.</h1><p>A private trading community for serious students. Learn the basics, read real market candles, review your trades and ask for help when you're stuck.</p><div class="actions"><button class="btn primary" onclick="join()">Join The Floor — $20</button><button class="btn" onclick="go('markets')">View Live Markets</button><button class="btn gold" onclick="go('learn')">I'm Lost — Teach Me</button></div></div>
+<div class="section"><h2>What students get</h2></div>
+<div class="grid g3">
+<div class="card"><div class="eyebrow">MARKETS</div><h3>Live CME Futures</h3><p class="muted">MES, ES, MNQ and NQ with real OHLCV data and readable candlesticks.</p></div>
+<div class="card"><div class="eyebrow">LEARNING</div><h3>Start Here</h3><p class="muted">Market structure, candles, reactions, BOS, support/demand and Fibonacci—explained visually.</p></div>
+<div class="card"><div class="eyebrow">PROGRESS</div><h3>Trading Journal</h3><p class="muted">Track setups, P&L and reflections so mistakes become lessons.</p></div>
+</div>
+</section>
+
+<section class="view" id="student">
+<div class="section"><h2>Student Dashboard</h2><span class="pill">MEMBER</span></div><div class="grid g4" id="stats"></div>
+<div class="grid g2" style="margin-top:14px"><div class="card"><h3>Latest Announcement</h3><div id="latest"></div></div><div class="card"><h3>Next Meeting</h3><div id="next"></div></div></div>
+<div class="section"><h2>Quick Access</h2></div><div class="grid g3"><div class="row"><b>🎓 Learning Center</b><button class="btn" onclick="go('learn')">Open</button></div><div class="row"><b>📈 Live Markets</b><button class="btn" onclick="go('markets')">Open</button></div><div class="row"><b>📓 Journal</b><button class="btn" onclick="go('journal')">Open</button></div></div>
+</section>
+
+<section class="view" id="markets">
+<div class="section"><div><div class="eyebrow">REAL-TIME PRACTICE</div><h2 style="margin:3px 0">Live Markets</h2></div><div style="display:flex;gap:8px;align-items:center"><span id="feedStatus" class="live-badge"><i class="dot"></i> CONNECTING</span><button class="btn" onclick="loadChart()">↻ Refresh</button></div></div>
+
+<div class="market-shell">
+  <div class="market-hero">
+    <div class="market-identity">
+      <div class="market-name"><span id="marketBigSymbol">MES</span><span class="live-badge"><i class="dot"></i> LIVE</span></div>
+      <div class="market-sub">CME Globex futures · Interactive candlestick chart</div>
+      <div class="market-controls">
+        <button class="seg active" data-symbol="MES" onclick="selectSymbol('MES')">MES</button>
+        <button class="seg" data-symbol="NQ" onclick="selectSymbol('NQ')">NQ</button>
+        <button class="seg" data-symbol="ES" onclick="selectSymbol('ES')">ES</button>
+        <button class="seg" data-symbol="MNQ" onclick="selectSymbol('MNQ')">MNQ</button>
+      </div>
+    </div>
+    <div class="market-tip">
+      <div class="eyebrow">NEW TO CHARTS?</div>
+      <strong>Keep it simple.</strong>
+      <p class="muted small">Start with the 5-minute chart. Find the highs and lows. Watch how price reacts. You do not need to understand every tool today.</p>
+      <button class="btn gold" onclick="go('learn')">Open beginner help →</button>
+    </div>
+  </div>
+
+  <div class="market-statbar" id="marketStats">
+    <div class="market-stat"><div class="k">Last</div><div class="v" id="lastPrice">—</div></div>
+    <div class="market-stat"><div class="k">Change</div><div class="v" id="lastChange">—</div></div>
+    <div class="market-stat"><div class="k">Timeframe</div><div class="v" id="currentTf">5m</div></div>
+    <div class="market-stat"><div class="k">Data</div><div class="v green" id="dataSource">Databento</div></div>
+  </div>
+
+  <div class="section" style="margin:4px 0 0"><div><h3 id="chartTitle" style="margin:0">MES · 5m</h3><div class="muted small">Candles update from the server when live data is available.</div></div>
+    <div class="market-controls" style="margin:0">
+      <button class="seg tf active" data-tf="1" onclick="selectTf(1)">1m</button>
+      <button class="seg tf active" data-tf="5" onclick="selectTf(5)">5m</button>
+      <button class="seg tf" data-tf="15" onclick="selectTf(15)">15m</button>
+      <button class="seg tf" data-tf="30" onclick="selectTf(30)">30m</button>
+      <button class="seg tf" data-tf="60" onclick="selectTf(60)">1H</button>
+      <button class="seg tf" data-tf="240" onclick="selectTf(240)">4H</button>
+      <button class="seg tf" data-tf="1440" onclick="selectTf(1440)">1D</button>
+    </div>
+  </div>
+
+  <div class="card chart-card">
+    <div class="chart-head"><div class="muted small">TRADINGVIEW-STYLE CHART · CANDLES · CROSSHAIR · ZOOM · PAN</div><div class="tools"><button class="btn" onclick="fitChart()">Fit</button><button class="btn" onclick="go('learn')">Learn</button></div></div>
+    <div id="marketChart" class="tvwrap"><div class="chart-empty"><div><b>Connecting to live market data…</b><div class="muted small" style="margin-top:7px">The chart will never fabricate candles.</div></div></div></div>
+    <div class="chart-footer"><span id="chartFootLeft">Waiting for market data…</span><span>Educational use only · Not a trade signal</span></div>
+  </div>
+
+  <div class="card">
+    <div class="eyebrow">HOW TO READ THIS</div>
+    <div class="grid g3" style="margin-top:10px">
+      <div><b>🕯️ Candle</b><div class="muted small">Shows what price did during one selected timeframe.</div></div>
+      <div><b>↗️ Structure</b><div class="muted small">Compare meaningful highs and lows to see whether price is rising, falling or ranging.</div></div>
+      <div><b>👀 Reaction</b><div class="muted small">Watch what price does when it reaches an important area.</div></div>
+    </div>
+  </div>
+</div>
+<div class="actions"><button class="btn gold" onclick="go('learn')">❓ I'm lost — show me how to read a chart</button></div>
+</section>
+
+<section class="view" id="learn">
+<div class="section"><div><div class="eyebrow">NO EXPERIENCE NEEDED</div><h2 style="margin:3px 0">Learning Center</h2></div><span class="pill">STUDENT HELP</span></div>
+
+<div class="learn-start">
+  <div class="learn-welcome">
+    <div class="eyebrow">START HERE</div>
+    <h3>You are not supposed to know this yet.</h3>
+    <p>Charts look busy when you first open them. That does not mean trading is impossible. We will break it into small pieces: learn a candle, find the highs and lows, watch the reaction, and repeat.</p>
+    <div class="actions"><button class="btn primary" onclick="showLesson(d.lessons[0]?.id)">Start Lesson 1 →</button><button class="btn" onclick="go('markets')">Practice on Live Markets</button></div>
+  </div>
+  <div class="learn-steps">
+    <div class="learn-step"><div class="num">1</div><div><b>Read the candle</b><div class="muted small">Open, high, low, close — that is enough to begin.</div></div></div>
+    <div class="learn-step"><div class="num">2</div><div><b>Find the structure</b><div class="muted small">Look for higher highs/lows or lower highs/lows.</div></div></div>
+    <div class="learn-step"><div class="num">3</div><div><b>Watch the reaction</b><div class="muted small">Do not predict. Watch what price actually does.</div></div></div>
+    <div class="learn-step"><div class="num">4</div><div><b>Review, don't rush</b><div class="muted small">One clear idea learned well beats ten confusing ones.</div></div></div>
+  </div>
+</div>
+
+<div class="help-grid">
+  <div class="help-card"><b>🕯️ “What is a candle?”</b><span>A small summary of price movement during one period.</span></div>
+  <div class="help-card"><b>📈 “Is price going up?”</b><span>Compare meaningful swing highs and lows instead of staring at every tick.</span></div>
+  <div class="help-card"><b>🧱 “What is BOS?”</b><span>Price breaking a meaningful prior swing. It is information, not a guaranteed entry.</span></div>
+</div>
+
+<div class="helpbox" style="margin-bottom:14px"><b>Feeling lost?</b> That is normal. Start with the first lesson and move one concept at a time. You can come back here as many times as you need.</div>
+<div id="lessonNav" class="lesson-nav"></div>
+<div id="lessonContent"></div>
+</section>
+
+<section class="view" id="chat"><div class="section"><h2>Community Chat</h2><button class="btn" onclick="join()">Request Access</button></div><div class="grid g3"><div class="card"><h3>Who's Active</h3><div id="online"></div></div><div class="card" style="grid-column:span 2"><h3>Trading Floor Chat</h3><div class="feed" id="feed"></div><div class="actions"><input id="msg" placeholder="Send a message"><button class="btn primary" onclick="send()">Send</button></div></div></div></section>
+
+<section class="view" id="journal"><div class="section"><h2>My Journal</h2></div><div class="grid g4" id="jstats"></div><div class="card" style="margin-top:14px"><div class="grid g3"><div class="field"><label>Market</label><input id="jm" value="MES"></div><div class="field"><label>Direction</label><select id="js"><option>Long</option><option>Short</option></select></div><div class="field"><label>P&L ($)</label><input id="jp" type="number"></div><div class="field"><label>Setup</label><input id="jsetup" placeholder="VWAP Pullback"></div><div class="field"><label>Date</label><input id="jd" type="date"></div></div><div class="field"><label>Reflection</label><textarea id="jn" placeholder="What went right? What will you improve?"></textarea></div><button class="btn primary" onclick="saveTrade()">Save Trade</button></div><div class="section"><h2>History</h2></div><div class="card tablewrap"><table class="table"><thead><tr><th>Date</th><th>Market</th><th>Side</th><th>Setup</th><th>P&L</th><th>Reflection</th></tr></thead><tbody id="jt"></tbody></table></div></section>
+
+<section class="view" id="announcements"><div class="section"><h2>Announcements</h2></div><div class="feed" id="anns"></div></section>
+<section class="view" id="resources"><div class="section"><h2>Resources</h2></div><div class="grid g2" id="links"></div></section>
+<section class="view" id="meetings"><div class="section"><h2>Meeting Schedule</h2></div><div class="grid g3" id="meet"></div></section>
+
+<section class="view" id="students"><div class="section"><h2>Student Management</h2></div><div class="grid g4" id="adminstats"></div><div class="section"><h2>Membership Requests</h2></div><div class="card tablewrap"><table class="table"><thead><tr><th>Name</th><th>Username</th><th>Payment</th><th>Action</th></tr></thead><tbody id="req"></tbody></table></div><div class="section"><h2>Students</h2></div><div class="card tablewrap"><table class="table"><thead><tr><th>Student</th><th>Status</th><th>Last Active</th><th>Trades</th><th>Win Rate</th></tr></thead><tbody id="st"></tbody></table></div></section>
+
+<section class="view" id="studentJournals"><div class="section"><h2>Student Progress</h2><select id="sel" onchange="studentDetail()"></select></div><div class="grid g4" id="sdstats"></div><div class="grid g2" style="margin-top:14px"><div class="card"><h3>Private Coaching Notes</h3><textarea id="coach"></textarea><button class="btn primary" onclick="saveCoach()">Save Note</button></div><div class="card"><h3>Student Journal</h3><div class="tablewrap"><table class="table"><tbody id="sdt"></tbody></table></div></div></div></section>
+
+<section class="view" id="post"><div class="section"><h2>Post Announcement</h2></div><div class="card"><div class="field"><label>Title</label><input id="at"></div><div class="field"><label>Message</label><textarea id="ab"></textarea></div><button class="btn primary" onclick="postAnn()">Publish</button></div></section>
+
+<section class="view" id="manageLessons">
+<div class="section"><h2>Manage Lessons</h2><span class="pill">ADMIN</span></div>
+<div class="notice small" style="margin-bottom:14px">You can edit the built-in lessons or add your own. Right now this saves to this browser with localStorage. When the portal gets a real database/auth system, these lessons can be shared across every student's account.</div>
+<div class="card"><div class="grid g2">
+<div><h3>Edit / Add Lesson</h3><div class="field"><label>Lesson title</label><input id="lt"></div><div class="field"><label>Short description</label><input id="ldesc"></div><div class="field"><label>Lesson body</label><textarea id="lbody"></textarea></div><div class="field"><label>Key points (one per line)</label><textarea id="lpoints"></textarea></div><div class="field"><label>Visual</label><select id="lvisual"><option value="welcome">Start here</option><option value="candle">Candlestick anatomy</option><option value="wick">Wicks & rejection</option><option value="structure">Market structure</option><option value="timeframe">Timeframes</option><option value="bos">Break of structure</option><option value="range">Range / sideways market</option><option value="demand">Support / demand</option><option value="reaction">How price reacts</option><option value="fib">Fibonacci retracement</option><option value="risk">Risk management</option><option value="workflow">Chart-reading workflow</option><option value="glossary">Beginner glossary</option></select></div><button class="btn primary" onclick="saveLessonForm()">Save Lesson</button><button class="btn" onclick="clearLessonForm()">New Lesson</button></div>
+<div><h3>Your lessons</h3><div id="lessonAdminList" class="editor-list"></div></div>
+</div></div>
+</section>
+
+<section class="view" id="manageMeetings"><div class="section"><h2>Manage Meetings</h2></div><div class="card"><div class="grid g3"><div class="field"><label>Name</label><input id="mn"></div><div class="field"><label>Time</label><input id="mt"></div><div class="field"><label>Zoom Link</label><input id="ml"></div></div><button class="btn primary" onclick="addMeet()">Add Meeting</button></div><div class="list" id="meetAdmin" style="margin-top:14px"></div></section>
+<section class="view" id="manageLinks"><div class="section"><h2>Manage Links</h2></div><div class="card"><div class="grid g3"><div class="field"><label>Name</label><input id="ln"></div><div class="field"><label>URL</label><input id="lu"></div><div class="field"><label>Description</label><input id="ld"></div></div><button class="btn primary" onclick="addLink()">Add Link</button></div><div class="list" id="linkAdmin" style="margin-top:14px"></div></section>
+<section class="view" id="payments"><div class="section"><h2>Payments</h2></div><div class="grid g3"><div class="card stat"><div class="label">Membership</div><div class="value">$20</div></div><div class="card stat"><div class="label">Cash App</div><div class="value" style="font-size:20px">$1tkej</div></div><div class="card stat"><div class="label">Approved</div><div class="value" id="approved"></div></div></div><div class="card payment" style="margin-top:14px"><h3>Payment Instructions</h3><p class="muted">Students send $20 to:</p><div class="cash">$1tkej</div><p class="muted">Then they submit an access request. Verify payment before approving.</p></div></section>
+<section class="view" id="settings"><div class="section"><h2>Settings</h2></div><div class="grid g2"><div class="card"><h3>Community</h3><div class="field"><label>Community name</label><input value="The Trading Floor"></div><div class="field"><label>Membership price</label><input value="$20"></div><button class="btn primary" onclick="toast('Saved')">Save</button></div><div class="card"><h3>Market data</h3><p class="muted">Live CME futures are supplied by Databento on the server. The API key is never placed in this HTML file.</p><p class="muted small">Supported: MES, ES, MNQ and NQ. The chart uses TradingView Lightweight Charts only as a renderer.</p></div></div></section>
+</main>
+
+<div class="modal" id="modal"><div class="modalbox"><div style="display:flex;justify-content:space-between"><h2>Join The Trading Floor</h2><button class="btn" onclick="closeJoin()">×</button></div><p class="muted">Membership is $20. Send payment through Cash App, then submit your request.</p><div class="card payment"><div class="eyebrow">CASH APP</div><div class="cash">$1tkej</div><button class="btn primary" onclick="navigator.clipboard?.writeText('$1tkej');toast('Copied $1tkej')">Copy $Cashtag</button></div><div class="field" style="margin-top:14px"><label>Name</label><input id="rn"></div><div class="field"><label>Username</label><input id="ru"></div><div class="field"><label>Payment confirmation</label><input id="rc" placeholder="Optional note"></div><button class="btn primary" style="width:100%" onclick="request()">Submit Request</button></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="/config.js"></script>
+<script src="https://unpkg.com/lightweight-charts@4.2.3/dist/lightweight-charts.standalone.production.js"></script>
+<script>
+const $=x=>document.getElementById(x);
+const titles={home:'Home',student:'Student Dashboard',markets:'Live Markets',learn:'Learning Center',chat:'Community Chat',journal:'My Journal',announcements:'Announcements',resources:'Resources',meetings:'Meetings',students:'Students',studentJournals:'Student Journals',post:'Post Announcement',manageLessons:'Manage Lessons',manageMeetings:'Manage Meetings',manageLinks:'Manage Links',payments:'Payments',settings:'Settings'};
+const defaultLessons=[
+{id:'welcome',t:'Start Here: What Am I Looking At?',d:'A five-minute introduction to the chart.',body:'A chart is simply a picture of price moving over time. You do not need to understand every line, indicator or number. Start by asking three questions: what has price been doing, where are the important highs and lows, and what is price doing right now?',points:['The left side is the past; the right side is the newest price.','Each candle represents one chosen amount of time.','Green and red colors show whether the candle closed above or below its open.','You can learn the chart one piece at a time.'],visual:'welcome'},
+{id:'candle',t:'1. Candlesticks',d:'Learn what one candle is telling you.',body:'A candlestick compresses price movement into four numbers: open, high, low and close. The body shows the distance between open and close. The wicks show where price traveled and then moved back. A candle is not a signal by itself—it is evidence about what buyers and sellers did during that period.',points:['Bullish candle: close is above open.','Bearish candle: close is below open.','Long wick = price moved there but did not stay there.','A candle makes more sense when you know where it formed.'],visual:'candle'},
+{id:'wick',t:'2. Wicks & Rejection',d:'See when price visits an area and backs away.',body:'A wick is the part of the candle outside the body. A long wick can show that price traveled into an area and then moved back before the candle closed. That can be useful information, but a wick alone does not guarantee a reversal.',points:['Top wick = price traded above the body during the candle.','Bottom wick = price traded below the body during the candle.','A long wick can show rejection or a failed push.','Always look at the next candles and the surrounding structure.'],visual:'wick'},
+{id:'structure',t:'3. Market Structure',d:'Read higher highs, higher lows, lower highs and lower lows.',body:'Market structure is the sequence of meaningful swing points. An uptrend generally prints higher highs (HH) and higher lows (HL). A downtrend generally prints lower lows (LL) and lower highs (LH). When that sequence changes, pay attention: the market may be transitioning.',points:['Uptrend: HH → HL → HH → HL.','Downtrend: LL → LH → LL → LH.','Do not call every tiny wiggle a swing.','Zoom out when the chart feels noisy.'],visual:'structure'},
+{id:'timeframe',t:'4. Timeframes',d:'Learn why the same market can look different on different charts.',body:'A timeframe tells you how much time each candle represents. A 5-minute candle summarizes five minutes; a 1-hour candle summarizes one hour. A move can look large on a 1-minute chart and small on a 1-hour chart. Start with one timeframe instead of switching constantly.',points:['Higher timeframes show the bigger picture.','Lower timeframes show more detail and more noise.','Pick a timeframe for the question you are asking.','For practice, the 5-minute chart is a simple place to start.'],visual:'timeframe'},
+{id:'reaction',t:'5. How Price Reacts',d:'Understand rejection, acceptance and momentum.',body:'Markets react when orders meet at important prices. At an area, price can reject quickly, pause and build acceptance, or push straight through with momentum. Your job is to observe the reaction instead of assuming the level must hold.',points:['Rejection: price tests an area and moves away.','Acceptance: price spends time around or beyond an area.','Momentum: candles expand and close strongly in one direction.','Ask what happened after the test—not just where the test happened.'],visual:'reaction'},
+{id:'bos',t:'6. Break of Structure (BOS)',d:'Spot when a meaningful swing is broken.',body:'A break of structure happens when price decisively breaks a meaningful prior swing point. In an uptrend, a break below a protected higher low can warn that bullish structure is weakening. In a downtrend, a break above a meaningful lower high can warn that bearish structure is weakening. Define the swing first; then judge the break.',points:['Mark the prior meaningful swing.','Wait for price to break it; do not guess before the break.','A close beyond a level can be more informative than a tiny wick through it.','BOS is context, not an automatic entry.'],visual:'bos'},
+{id:'range',t:'7. When Price Goes Sideways',d:'Recognize a range without forcing a trend.',body:'Sometimes price is not clearly trending. It can move between a higher area and a lower area, bouncing back and forth. This is called a range. You do not have to force every chart into an uptrend or downtrend.',points:['Range high = the upper area price keeps testing.','Range low = the lower area price keeps testing.','The middle of a range can be less clear.','Wait for a clean reaction or a meaningful break before drawing a conclusion.'],visual:'range'},
+{id:'demand',t:'8. Support & Demand',d:'Learn the difference between a level and an area.',body:'Support is an area where selling pressure has previously been absorbed enough for price to bounce. Demand is often used to describe a zone where strong buying entered the market. Think in areas, not perfect lines. A zone can fail, and a failed zone is still useful information.',points:['Mark the origin of a strong move when studying demand.','Look for a clear reaction from the area.','Repeated tests can change how an area behaves.','A level is never guaranteed to hold.'],visual:'demand'},
+{id:'fib',t:'9. Fibonacci Retracement',d:'Use retracement levels as a measuring tool—not magic.',body:'Fibonacci retracement is a way to measure how far price pulls back inside a prior move. Common levels include 23.6%, 38.2%, 50%, 61.8% and 78.6%. Traders often watch these levels alongside structure, support/demand and momentum. The tool does not predict the future by itself.',points:['Choose a clear swing low and swing high for an up move.','A retracement measures the pullback relative to that move.','61.8% is popular, but popularity does not make it guaranteed.','Look for confluence: structure + level + reaction.'],visual:'fib'},
+{id:'risk',t:'10. Risk Management',d:'Protect the account before thinking about profit.',body:'A good learning plan includes risk. Decide where the trade idea is invalid before entering. Position size should come from the amount you are willing to lose—not from how much you want to make. This lesson is educational and is not a recommendation to take a particular trade.',points:['Know your invalidation level before entry.','Keep risk per trade consistent with your own plan.','Do not move a stop just because you dislike the loss.','A good setup can still lose.'],visual:'risk'},
+{id:'workflow',t:'11. Simple Chart-Reading Routine',d:'A repeatable process for when a chart feels confusing.',body:'When a chart looks confusing, zoom out and work from big picture to small picture. First identify the trend or range. Then mark meaningful structure. Next find important areas. Finally watch the reaction. You do not need to predict every candle.',points:['1. What is price doing overall?','2. Where are the meaningful swing highs/lows?','3. Where are important areas?','4. What is price doing at the area right now?','5. What would prove my idea wrong?'],visual:'workflow'},
+{id:'glossary',t:'12. Beginner Glossary',d:'Quick translations for common chart words.',body:'Trading has a lot of vocabulary. That does not mean the ideas are complicated. Use this page whenever a word sounds unfamiliar. Learn the meaning, then return to the chart and find an example.',points:['HH = Higher High.','HL = Higher Low.','LH = Lower High.','LL = Lower Low.','BOS = Break of Structure.','Wick = the part of a candle outside its body.'],visual:'glossary'}
+]
+
+let d=JSON.parse(localStorage.getItem('ttf_portal_v2')||'null')||{
+ann:[{t:'Welcome to The Trading Floor',b:'Start with the Learning Center, then use the live market chart to practice reading real candles.',p:'Pinned'}],
+meet:[{n:'Market Prep',t:'Monday · 9:00 AM',l:'',desc:'Market overview and game plan.'},{n:'Live Trading',t:'Wednesday · 10:00 AM',l:'',desc:'Live session.'},{n:'Weekly Review',t:'Friday · 6:00 PM',l:'',desc:'Journal review.'}],
+links:[{n:'TradingView',u:'https://www.tradingview.com/',d:'Charts and analysis'}],
+posts:[{u:'Jaidyn',m:'Welcome to the community!'}],trades:[],
+students:[{n:'Marcus',u:'@marcus',s:'Online',last:'Now',tr:[{date:'8/8/2026',m:'MES',setup:'VWAP Pullback',p:75},{date:'8/7/2026',m:'NQ',setup:'Trend Continuation',p:-30}],coach:''},{n:'Aaliyah',u:'@aaliyah',s:'Online',last:'2 min ago',tr:[{date:'8/8/2026',m:'MNQ',setup:'Opening Range',p:40}],coach:''},{n:'Chris',u:'@chris',s:'Offline',last:'3 hrs ago',tr:[],coach:''}],
+req:[{n:'Jay',u:'@jay',p:'Pending'},{n:'Trey',u:'@trey',p:'Pending'}],lessons:defaultLessons
+};
+if(!d.lessons)d.lessons=defaultLessons;
+function save(){localStorage.setItem('ttf_portal_v2',JSON.stringify(d))}
+function toast(x){let t=$('toast');t.textContent=x;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200)}
+function go(p){document.querySelectorAll('.view').forEach(v=>v.classList.toggle('active',v.id===p));document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('active',b.dataset.p===p));$('title').textContent=titles[p];$('side').classList.remove('open');history.replaceState(null,'','#'+p);render();if(p==='markets')startLive()}
+document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>go(b.dataset.p));
+function join(){$('modal').classList.add('show')}function closeJoin(){$('modal').classList.remove('show')}
+function request(){let n=$('rn').value,u=$('ru').value;if(!n||!u)return toast('Enter your name and username');d.req.unshift({n,u,p:'Pending'});save();closeJoin();render();toast('Request submitted')}
+function stat(a,b,c=''){return `<div class="card stat"><div class="label">${a}</div><div class="value ${c}">${b}</div></div>`}
+function calc(tr){let p=tr.reduce((a,x)=>a+(+x.p||0),0),w=tr.filter(x=>x.p>0).length;return{p,w,n:tr.length,wr:tr.length?w/tr.length*100:0}}
+function renderHome(){let x=calc(d.trades);$('stats').innerHTML=stat('Journal P&L','$'+x.p.toFixed(2),x.p>=0?'green':'red')+stat('Win Rate',x.wr.toFixed(1)+'%')+stat('Trades',x.n)+stat('Membership','$20');$('latest').innerHTML=d.ann[0]?`<div class="card"><b>${d.ann[0].t}</b><p class="muted">${d.ann[0].b}</p></div>`:'';let m=d.meet[0];$('next').innerHTML=m?`<div class="eyebrow">${m.t}</div><h3>${m.n}</h3><p class="muted">${m.desc}</p>${m.l?`<a class="btn primary" href="${m.l}" target="_blank">Join Zoom</a>`:''}`:'No meetings scheduled.'}
+function renderChat(){$('online').innerHTML=d.students.map(s=>`<div class="student"><div class="avatar">${s.n[0]}</div><div><b>${s.n}</b><div class="muted" style="font-size:11px">${s.u}</div></div><i class="${s.s==='Online'?'on':'off'}"></i></div>`).join('');$('feed').innerHTML=d.posts.map(p=>`<div><b>${p.u}</b><div class="muted">${p.m}</div></div>`).join('')}
+function send(){let v=$('msg').value.trim();if(!v)return;d.posts.push({u:'You',m:v});$('msg').value='';save();render()}
+function renderJournal(){let x=calc(d.trades);$('jstats').innerHTML=stat('P&L','$'+x.p.toFixed(2),x.p>=0?'green':'red')+stat('Win Rate',x.wr.toFixed(1)+'%')+stat('Trades',x.n)+stat('Avg Trade','$'+(x.n?x.p/x.n:0).toFixed(2));$('jt').innerHTML=d.trades.map(t=>`<tr><td>${t.date}</td><td>${t.m}</td><td>${t.s}</td><td>${t.setup}</td><td class="${t.p>=0?'green':'red'}">$${t.p}</td><td>${t.note||'—'}</td></tr>`).join('')||'<tr><td colspan="6" style="text-align:center;color:#8e9a93;padding:25px">No trades yet.</td></tr>'}
+function saveTrade(){d.trades.push({date:$('jd').value||new Date().toLocaleDateString(),m:$('jm').value,s:$('js').value,p:+$('jp').value||0,setup:$('jsetup').value||'Other',note:$('jn').value});save();render();toast('Trade saved')}
+function renderLessons(){let active=window.activeLesson||d.lessons[0]?.id;if(!d.lessons.find(x=>x.id===active))active=d.lessons[0]?.id;window.activeLesson=active;$('lessonNav').innerHTML=d.lessons.map(l=>`<button class="${l.id===active?'active':''}" onclick="showLesson('${l.id}')">${l.t}</button>`).join('');let l=d.lessons.find(x=>x.id===active);if(!l)return;$('lessonContent').innerHTML=`<div class="card lesson"><div class="eyebrow">LESSON ${d.lessons.findIndex(x=>x.id===l.id)+1}</div><h2>${l.t}</h2><div class="muted">${l.d}</div><div class="grid g2" style="margin-top:16px"><div><p>${l.body}</p><h3>Remember</h3><ul>${l.points.map(p=>`<li>${p}</li>`).join('')}</ul><div class="helpbox"><b>Quick check:</b> Can you explain this idea in your own words before moving to the next lesson?</div></div><div class="visual">${visual(l.visual)}</div></div></div>`}
+function showLesson(id){window.activeLesson=id;renderLessons()}
+function visual(type){
+const common=`font-family="system-ui,sans-serif"`;
+if(type==='welcome')return `<svg viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg"><g ${common}><text x="25" y="32" fill="#9aa69f" font-size="18">A chart = price + time</text><line x1="65" y1="275" x2="675" y2="275" stroke="#314038" stroke-width="3"/><line x1="65" y1="275" x2="65" y2="70" stroke="#314038" stroke-width="3"/><polyline points="75,245 145,220 205,235 275,170 340,195 405,135 475,155 545,105 650,125" fill="none" stroke="#39e58b" stroke-width="6"/><text x="575" y="300" fill="#9aa69f" font-size="15">time →</text><text x="10" y="92" fill="#9aa69f" font-size="15" transform="rotate(-90 10,92)">price</text><rect x="420" y="55" width="210" height="55" rx="12" fill="#173421"/><text x="440" y="80" fill="#fff" font-size="16">Start with 3 questions</text><text x="440" y="100" fill="#39e58b" font-size="14">Trend • Structure • Reaction</text></g></svg>`;
+if(type==='wick')return `<svg viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg"><g ${common}><text x="25" y="32" fill="#9aa69f" font-size="18">A wick shows where price visited</text><line x1="180" y1="70" x2="180" y2="265" stroke="#39e58b" stroke-width="7"/><rect x="140" y="140" width="80" height="75" rx="6" fill="#39e58b"/><line x1="180" y1="70" x2="180" y2="140" stroke="#5bb7ff" stroke-width="7"/><text x="250" y="82" fill="#5bb7ff" font-size="17">Upper wick</text><text x="250" y="105" fill="#9aa69f" font-size="15">Price moved here,</text><text x="250" y="126" fill="#9aa69f" font-size="15">then backed away.</text><line x1="140" y1="178" x2="75" y2="178" stroke="#dfbd5f" stroke-width="3"/><text x="25" y="174" fill="#dfbd5f" font-size="15">Body</text><line x1="180" y1="215" x2="180" y2="265" stroke="#ff6262" stroke-width="7"/><text x="25" y="290" fill="#9aa69f" font-size="15">A wick is information — not a guaranteed reversal.</text></g></svg>`;
+if(type==='timeframe')return `<svg viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg"><g ${common}><text x="25" y="30" fill="#9aa69f" font-size="18">Same market • different amount of detail</text><rect x="30" y="60" width="205" height="220" rx="14" fill="#0b130f" stroke="#1d2b23"/><text x="50" y="90" fill="#39e58b" font-size="18">1 minute</text><polyline points="50,240 70,210 90,230 110,170 130,195 150,135 170,190 190,120 215,150" fill="none" stroke="#39e58b" stroke-width="4"/><text x="50" y="265" fill="#9aa69f" font-size="13">More detail • more noise</text><rect x="258" y="60" width="205" height="220" rx="14" fill="#0b130f" stroke="#1d2b23"/><text x="278" y="90" fill="#39e58b" font-size="18">5 minutes</text><polyline points="278,235 320,190 355,215 395,145 430,175" fill="none" stroke="#39e58b" stroke-width="5"/><text x="278" y="265" fill="#9aa69f" font-size="13">Good beginner view</text><rect x="486" y="60" width="205" height="220" rx="14" fill="#0b130f" stroke="#1d2b23"/><text x="506" y="90" fill="#39e58b" font-size="18">1 hour</text><polyline points="506,225 555,185 600,205 650,125" fill="none" stroke="#39e58b" stroke-width="6"/><text x="506" y="265" fill="#9aa69f" font-size="13">Bigger picture</text></g></svg>`;
+if(type==='range')return `<svg viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg"><g ${common}><rect x="65" y="85" width="590" height="160" rx="12" fill="#101914" stroke="#315c43"/><line x1="65" y1="95" x2="655" y2="95" stroke="#dfbd5f" stroke-width="3" stroke-dasharray="8 7"/><line x1="65" y1="235" x2="655" y2="235" stroke="#5bb7ff" stroke-width="3" stroke-dasharray="8 7"/><polyline points="75,205 125,110 180,190 240,105 300,220 365,115 430,195 495,100 560,215 645,115" fill="none" stroke="#39e58b" stroke-width="5"/><text x="75" y="80" fill="#dfbd5f" font-size="16">Range high</text><text x="75" y="270" fill="#5bb7ff" font-size="16">Range low</text><text x="245" y="310" fill="#9aa69f" font-size="15">No clear trend? That's okay. Price can move sideways.</text></g></svg>`;
+if(type==='glossary')return `<svg viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg"><g ${common}><text x="25" y="30" fill="#9aa69f" font-size="18">Trading words → plain English</text><g font-size="17"><rect x="30" y="55" width="205" height="52" rx="10" fill="#173421"/><text x="50" y="87" fill="#39e58b">HH</text><text x="105" y="87" fill="#fff">Higher High</text><rect x="258" y="55" width="205" height="52" rx="10" fill="#173421"/><text x="278" y="87" fill="#39e58b">HL</text><text x="333" y="87" fill="#fff">Higher Low</text><rect x="486" y="55" width="205" height="52" rx="10" fill="#173421"/><text x="506" y="87" fill="#39e58b">BOS</text><text x="570" y="87" fill="#fff">Structure break</text><rect x="30" y="130" width="205" height="52" rx="10" fill="#101914"/><text x="50" y="162" fill="#ff6262">LH</text><text x="105" y="162" fill="#fff">Lower High</text><rect x="258" y="130" width="205" height="52" rx="10" fill="#101914"/><text x="278" y="162" fill="#ff6262">LL</text><text x="333" y="162" fill="#fff">Lower Low</text><rect x="486" y="130" width="205" height="52" rx="10" fill="#101914"/><text x="506" y="162" fill="#dfbd5f">Wick</text><text x="570" y="162" fill="#fff">Price visit</text></g><text x="30" y="225" fill="#9aa69f" font-size="16">You don't need to memorize everything.</text><text x="30" y="250" fill="#39e58b" font-size="17">Learn a word → find it on a chart → repeat.</text></g></svg>`;
+if(type==='candle')return `<svg viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg"><g ${common} fill="#9aa69f" font-size="18"><text x="20" y="30">One candlestick = Open • High • Low • Close</text></g><line x1="180" y1="65" x2="180" y2="270" stroke="#39e58b" stroke-width="8"/><rect x="145" y="115" width="70" height="105" rx="5" fill="#39e58b"/><text x="245" y="120" fill="#f5f7f6" ${common} font-size="18">High</text><text x="245" y="180" fill="#f5f7f6" ${common} font-size="18">Body = open ↔ close</text><text x="245" y="245" fill="#f5f7f6" ${common} font-size="18">Low</text><path d="M145 125h-65M215 215h-65" stroke="#5bb7ff" stroke-width="3"/><text x="20" y="126" fill="#5bb7ff" ${common} font-size="16">Open</text><text x="20" y="218" fill="#5bb7ff" ${common} font-size="16">Close</text><line x1="450" y1="70" x2="450" y2="270" stroke="#ff6262" stroke-width="8"/><rect x="415" y="105" width="70" height="95" rx="5" fill="#ff6262"/><text x="515" y="130" fill="#f5f7f6" ${common} font-size="17">Bearish:</text><text x="515" y="155" fill="#f5f7f6" ${common} font-size="17">close below open</text></svg>`;
+if(type==='structure')return `<svg viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg"><text x="20" y="30" fill="#9aa69f" ${common} font-size="18">Uptrend structure</text><polyline points="40,260 140,150 220,210 330,105 410,165 540,65 660,125" fill="none" stroke="#39e58b" stroke-width="5"/><g fill="#f5f7f6" ${common} font-size="17"><text x="120" y="140">HH</text><text x="200" y="230">HL</text><text x="310" y="95">HH</text><text x="390" y="185">HL</text><text x="525" y="55">HH</text></g><text x="40" y="305" fill="#9aa69f" ${common} font-size="16">Higher highs + higher lows = bullish structure</text></svg>`;
+if(type==='bos')return `<svg viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg"><polyline points="35,250 130,160 215,205 310,120 400,170 495,85 570,150 680,245" fill="none" stroke="#39e58b" stroke-width="5"/><line x1="390" y1="170" x2="680" y2="170" stroke="#dfbd5f" stroke-width="3" stroke-dasharray="8 7"/><line x1="570" y1="150" x2="680" y2="245" stroke="#ff6262" stroke-width="5"/><text x="405" y="155" fill="#dfbd5f" ${common} font-size="17">Protected swing</text><text x="515" y="285" fill="#ff6262" ${common} font-size="18">Break below → structure warning</text></svg>`;
+if(type==='demand')return `<svg viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg"><rect x="45" y="190" width="630" height="65" rx="8" fill="#173b28" stroke="#39e58b"/><polyline points="55,175 160,200 260,220 345,225 425,80 505,115 580,65 665,95" fill="none" stroke="#39e58b" stroke-width="5"/><text x="60" y="215" fill="#f5f7f6" ${common} font-size="18">Demand / support area</text><text x="60" y="305" fill="#9aa69f" ${common} font-size="16">Study the reaction after price returns to the area.</text></svg>`;
+if(type==='reaction')return `<svg viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg"><line x1="30" y1="190" x2="690" y2="190" stroke="#dfbd5f" stroke-width="3" stroke-dasharray="8 7"/><polyline points="40,100 150,130 260,185 330,125 390,195 470,225 550,190 670,125" fill="none" stroke="#5bb7ff" stroke-width="5"/><text x="45" y="175" fill="#dfbd5f" ${common} font-size="16">Area</text><text x="365" y="95" fill="#39e58b" ${common} font-size="18">Rejection</text><text x="480" y="250" fill="#9aa69f" ${common} font-size="16">Watch what price does next.</text></svg>`;
+if(type==='fib')return `<svg viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg"><polyline points="70,260 210,65 360,135 500,95 650,205" fill="none" stroke="#39e58b" stroke-width="5"/><g ${common} font-size="16"><line x1="350" y1="65" x2="670" y2="65" stroke="#5bb7ff"/><text x="675" y="70" fill="#5bb7ff">0%</text><line x1="350" y1="115" x2="670" y2="115" stroke="#5bb7ff"/><text x="675" y="120" fill="#5bb7ff">23.6%</text><line x1="350" y1="165" x2="670" y2="165" stroke="#dfbd5f"/><text x="675" y="170" fill="#dfbd5f">38.2%</text><line x1="350" y1="215" x2="670" y2="215" stroke="#39e58b"/><text x="675" y="220" fill="#39e58b">61.8%</text><line x1="350" y1="265" x2="670" y2="265" stroke="#ff6262"/><text x="675" y="270" fill="#ff6262">78.6%</text></g><text x="25" y="305" fill="#9aa69f" ${common} font-size="16">Retracement = a measuring tool, not a prediction.</text></svg>`;
+if(type==='risk')return `<svg viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg"><rect x="70" y="65" width="580" height="200" rx="16" fill="#0b130f" stroke="#1d2b23"/><text x="100" y="110" fill="#39e58b" ${common} font-size="20">Trade idea</text><text x="100" y="150" fill="#f5f7f6" ${common} font-size="18">Entry → Invalidation → Position size</text><line x1="100" y1="205" x2="620" y2="205" stroke="#ff6262" stroke-width="4"/><text x="100" y="245" fill="#ff6262" ${common} font-size="18">If invalidated, the idea is wrong.</text></svg>`;
+return `<svg viewBox="0 0 720 330" xmlns="http://www.w3.org/2000/svg"><g ${common} font-size="18"><circle cx="100" cy="80" r="35" fill="#173b28"/><text x="83" y="87" fill="#fff">1</text><text x="155" y="87" fill="#f5f7f6">Big picture</text><circle cx="100" cy="150" r="35" fill="#173b28"/><text x="83" y="157" fill="#fff">2</text><text x="155" y="157" fill="#f5f7f6">Structure</text><circle cx="100" cy="220" r="35" fill="#173b28"/><text x="83" y="227" fill="#fff">3</text><text x="155" y="227" fill="#f5f7f6">Important areas</text><circle cx="100" cy="290" r="35" fill="#173b28"/><text x="83" y="297" fill="#fff">4</text><text x="155" y="297" fill="#f5f7f6">Reaction + invalidation</text></g></svg>`;
+}
+function renderAdminLessons(){ $('lessonAdminList').innerHTML=d.lessons.map((l,i)=>`<div class="lesson-row"><span><b>${l.t}</b><div class="muted small">${l.d}</div></span><span class="tag">${l.visual}</span><button class="btn" onclick="editLesson(${i})">Edit</button><button class="btn danger" onclick="deleteLesson(${i})">Delete</button></div>`).join('') }
+let editingLesson=-1;
+function clearLessonForm(){editingLesson=-1;$('lt').value='';$('ldesc').value='';$('lbody').value='';$('lpoints').value='';$('lvisual').value='candle'}
+function editLesson(i){let l=d.lessons[i];editingLesson=i;$('lt').value=l.t;$('ldesc').value=l.d;$('lbody').value=l.body;$('lpoints').value=l.points.join('\\n');$('lvisual').value=l.visual}
+function saveLessonForm(){let t=$('lt').value.trim(),desc=$('ldesc').value.trim(),body=$('lbody').value.trim(),points=$('lpoints').value.split('\\n').map(x=>x.trim()).filter(Boolean),visual=$('lvisual').value;if(!t||!body)return toast('Add a title and lesson body');let obj={id:editingLesson>=0?d.lessons[editingLesson].id:'lesson_'+Date.now(),t,d:desc||'Student lesson',body,points:points.length?points:['Review this lesson and explain it in your own words.'],visual};if(editingLesson>=0)d.lessons[editingLesson]=obj;else d.lessons.push(obj);save();renderLessons();renderAdminLessons();clearLessonForm();toast('Lesson saved')}
+function deleteLesson(i){if(d.lessons.length<=1)return toast('Keep at least one lesson');d.lessons.splice(i,1);save();renderLessons();renderAdminLessons();toast('Lesson deleted')}
+function renderAdmin(){let online=d.students.filter(s=>s.s==='Online').length;$('adminstats').innerHTML=stat('Students',d.students.length)+stat('Online',online,'green')+stat('Pending',d.req.length)+stat('Lessons',d.lessons.length,'green');$('pending').textContent=d.req.length;$('approved').textContent=d.students.length;$('req').innerHTML=d.req.map((r,i)=>`<tr><td>${r.n}</td><td>${r.u}</td><td>${r.p}</td><td><button class="btn primary" onclick="approve(${i})">Approve</button> <button class="btn danger" onclick="deny(${i})">Decline</button></td></tr>`).join('')||'<tr><td colspan="4">No pending requests.</td></tr>';$('st').innerHTML=d.students.map((s,i)=>{let x=calc(s.tr);return `<tr><td><b>${s.n}</b><br><span class="muted">${s.u}</span></td><td>${s.s}</td><td>${s.last}</td><td>${x.n}</td><td>${x.wr.toFixed(1)}%</td></tr>`}).join('');$('sel').innerHTML=d.students.map((s,i)=>`<option value="${i}">${s.n} — ${s.u}</option>`).join('');studentDetail()}
+function approve(i){let r=d.req[i];d.students.push({n:r.n,u:r.u,s:'Online',last:'Now',tr:[],coach:''});d.req.splice(i,1);save();render();toast('Student approved')}function deny(i){d.req.splice(i,1);save();render();toast('Request declined')}
+function studentDetail(){let i=+$('sel').value||0,s=d.students[i];if(!s)return;let x=calc(s.tr);$('sdstats').innerHTML=stat('Student',s.n)+stat('P&L','$'+x.p.toFixed(2),x.p>=0?'green':'red')+stat('Win Rate',x.wr.toFixed(1)+'%')+stat('Trades',x.n);$('coach').value=s.coach||'';$('sdt').innerHTML=s.tr.map(t=>`<tr><td>${t.date}</td><td>${t.m}</td><td>${t.setup}</td><td class="${t.p>=0?'green':'red'}">$${t.p}</td></tr>`).join('')||'<tr><td>No trades.</td></tr>'}
+function saveCoach(){d.students[+$('sel').value].coach=$('coach').value;save();toast('Saved')}
+function postAnn(){let t=$('at').value,b=$('ab').value;if(!t||!b)return toast('Add title and message');d.ann.unshift({t,b,p:'Normal'});save();render();toast('Published')}
+function addMeet(){let n=$('mn').value,t=$('mt').value,l=$('ml').value;if(!n||!t)return toast('Add name and time');d.meet.push({n,t,l,desc:'Community meeting'});save();render();toast('Meeting added')}
+function addLink(){let n=$('ln').value,u=$('lu').value,dd=$('ld').value;if(!n||!u)return toast('Add name and URL');d.links.push({n,u,d:dd});save();render();toast('Link added')}
+function renderAdminLists(){$('meetAdmin').innerHTML=d.meet.map((m,i)=>`<div class="row"><div><b>${m.n}</b><div class="muted">${m.t} · ${m.l||'No Zoom link'}</div></div><button class="btn danger" onclick="d.meet.splice(${i},1);save();render()">Delete</button></div>`).join('');$('linkAdmin').innerHTML=d.links.map((l,i)=>`<div class="row"><div><b>${l.n}</b><div class="muted">${l.u}</div></div><button class="btn danger" onclick="d.links.splice(${i},1);save();render()">Delete</button></div>`).join('')}
+
+let lwChart=null,lwSeries=null,historyCandles=[],liveBuckets=new Map(),ws=null;
+let currentSymbol='MES',currentTf=5,lastSeedClose=null;
+
+const API_BASE=(window.TTF_API_BASE||'').replace(/\/$/,'');
+function api(path){return API_BASE+path}
+function wsUrl(path){
+  if(API_BASE){
+    const u=new URL(API_BASE);
+    u.protocol=u.protocol==='https:'?'wss:':'ws:';
+    return u.toString().replace(/\/$/,'')+path;
+  }
+  return (location.protocol==='https:'?'wss://':'ws://')+location.host+path;
+}
+function setFeedStatus(text,ok=false){
+  let e=$('feedStatus');
+  if(!e)return;
+  e.innerHTML=(ok?'<i class="dot"></i> ':'')+text;
+  e.className='live-badge '+(ok?'':'');
+}
+function timeframeLabel(tf){return tf===1440?'1D':tf===240?'4H':tf===60?'1H':tf+'m'}
+function timeframeSeconds(){return currentTf*60}
+function selectSymbol(symbol){
+  currentSymbol=symbol;
+  document.querySelectorAll('[data-symbol]').forEach(b=>b.classList.toggle('active',b.dataset.symbol===symbol));
+  $('marketBigSymbol').textContent=symbol;
+  loadChart();
+}
+function selectTf(tf){
+  currentTf=+tf;
+  document.querySelectorAll('.seg.tf').forEach(b=>b.classList.toggle('active',+b.dataset.tf===currentTf));
+  $('currentTf').textContent=timeframeLabel(currentTf);
+  loadChart();
+}
+function fitChart(){if(lwChart)lwChart.timeScale().fitContent()}
+async function loadChart(){
+  if(!$('marketChart'))return;
+  $('chartTitle').textContent=currentSymbol+' · '+timeframeLabel(currentTf);
+  $('chartFootLeft').textContent='Loading historical candles…';
+  setFeedStatus('LOADING');
+  try{
+    const r=await fetch(api(`/api/market?symbol=${encodeURIComponent(currentSymbol)}&interval=${currentTf}`),{cache:'no-store'});
+    let p;
+    try{p=await r.json()}catch(_){throw new Error('The market server did not return JSON. Check the backend URL.')}
+    if(!r.ok)throw new Error(p.detail||'Market data server unavailable.');
+    if(!p.candles?.length)throw new Error('No candles were returned for this market/timeframe.');
+    historyCandles=p.candles;
+    lastSeedClose=historyCandles.at(-1)?.close??null;
+    liveBuckets.clear();
+    drawChart(historyCandles);
+    updateMarketStats(lastSeedClose,null);
+    $('chartFootLeft').textContent=`Historical seed loaded · ${historyCandles.length} candles · waiting for live updates`;
+    setFeedStatus('WAITING FOR LIVE');
+    if(ws?.readyState!==WebSocket.OPEN)startLive();
+  }catch(e){
+    setFeedStatus('OFFLINE');
+    $('dataSource').textContent='Offline';
+    $('dataSource').className='v red';
+    $('chartFootLeft').textContent=e.message;
+    $('marketChart').innerHTML=`<div class="chart-empty"><div><b>Live market data is not connected.</b><div class="muted small" style="margin-top:8px">${e.message}</div><div class="muted small" style="margin-top:8px">If this site is on Netlify, make sure TTF_API_BASE points to your running backend and that the backend has DATABENTO_API_KEY.</div><div class="actions" style="justify-content:center"><button class="btn gold" onclick="go('learn')">Learn how the chart works</button></div></div></div>`;
+  }
+}
+function drawChart(candles){
+  const box=$('marketChart');
+  box.innerHTML='';
+  if(lwChart)try{lwChart.remove()}catch(e){}
+  lwChart=LightweightCharts.createChart(box,{
+    width:box.clientWidth,height:box.clientHeight,
+    layout:{background:{color:'#070b08'},textColor:'#a9b5ad'},
+    grid:{vertLines:{color:'#142019'},horzLines:{color:'#142019'}},
+    rightPriceScale:{borderColor:'#26352d',scaleMargins:{top:.08,bottom:.08}},
+    timeScale:{borderColor:'#26352d',timeVisible:true,secondsVisible:false,rightOffset:6,barSpacing:8},
+    crosshair:{mode:LightweightCharts.CrosshairMode.Normal},
+    handleScroll:{mouseWheel:true,pressedMouseMove:true,horzTouchDrag:true,vertTouchDrag:true},
+    handleScale:{mouseWheel:true,pinch:true,axisPressedMouseMove:true}
+  });
+  lwSeries=lwChart.addCandlestickSeries({
+    upColor:'#39e58b',downColor:'#ff6262',
+    borderUpColor:'#39e58b',borderDownColor:'#ff6262',
+    wickUpColor:'#39e58b',wickDownColor:'#ff6262'
+  });
+  lwSeries.setData(candles.map(c=>({time:c.time,open:c.open,high:c.high,low:c.low,close:c.close})));
+  lwChart.timeScale().fitContent();
+}
+function updateMarketStats(price,previous){
+  if(price==null)return;
+  $('lastPrice').textContent=Number(price).toLocaleString(undefined,{maximumFractionDigits:2});
+  if(previous!=null){
+    const change=price-previous;
+    $('lastChange').textContent=(change>=0?'+':'')+change.toFixed(2);
+    $('lastChange').className='v '+(change>=0?'green':'red');
+  }
+}
+function bucketBar(b){
+  const tf=timeframeSeconds(),bucket=Math.floor(b.time/tf)*tf,prev=liveBuckets.get(bucket);
+  if(prev){
+    prev.high=Math.max(prev.high,b.high);
+    prev.low=Math.min(prev.low,b.low);
+    prev.close=b.close;
+    prev.volume=(prev.volume||0)+(b.volume||0);
+  }else{
+    liveBuckets.set(bucket,{time:bucket,open:b.open,high:b.high,low:b.low,close:b.close,volume:b.volume});
+  }
+  return liveBuckets.get(bucket);
+}
+function handleBar(b){
+  updateCardFromBar(b);
+  if(b.symbol!==currentSymbol)return;
+  const c=bucketBar(b);
+  if(!lwSeries)return;
+  lwSeries.update({time:c.time,open:c.open,high:c.high,low:c.low,close:c.close});
+  updateMarketStats(c.close,lastSeedClose);
+  $('dataSource').textContent='LIVE';
+  $('dataSource').className='v green';
+  $('chartFootLeft').textContent=`Live ${currentSymbol} updates · ${timeframeLabel(currentTf)} candles`;
+  setFeedStatus('LIVE',true);
+}
+function startLive(){
+  if(ws&&(ws.readyState===WebSocket.OPEN||ws.readyState===WebSocket.CONNECTING))return;
+  try{
+    ws=new WebSocket(wsUrl('/ws/markets'));
+    ws.onopen=()=>setFeedStatus('CONNECTING');
+    ws.onmessage=e=>{
+      let m=JSON.parse(e.data);
+      if(m.type==='bar')handleBar(m);
+      else if(m.type==='status'){
+        if(m.status==='offline'){setFeedStatus('OFFLINE');$('dataSource').textContent='Offline';$('dataSource').className='v red'}
+        else setFeedStatus(m.status.toUpperCase());
+      }
+    };
+    ws.onclose=()=>{setFeedStatus('OFFLINE');setTimeout(startLive,3000)};
+    ws.onerror=()=>setFeedStatus('OFFLINE');
+  }catch(e){setFeedStatus('OFFLINE')}
+}
+async function loadMarketCards(){
+  const syms=['MES','ES','MNQ','NQ'];let out='';
+  for(const sym of syms){
+    try{
+      let r=await fetch(api(`/api/market?symbol=${sym}&interval=1`),{cache:'no-store'}),p=await r.json();
+      let last=p.candles?.at(-1);
+      out+=`<div class="card market"><div><div class="eyebrow">${sym}</div><div class="price">${last?last.close.toLocaleString(undefined,{maximumFractionDigits:2}):'—'}</div><div class="muted small">${last?'CME Globex':'Waiting for data'}</div></div><span class="pill">${last?'SEED':'OFFLINE'}</span></div>`;
+    }catch(e){
+      out+=`<div class="card market"><div><div class="eyebrow">${sym}</div><div class="price">—</div><div class="muted small">Not connected</div></div><span class="pill">OFFLINE</span></div>`;
+    }
+  }
+  if($('marketGrid'))$('marketGrid').innerHTML=out;
+}
+function updateCardFromBar(b){
+  let grid=$('marketGrid');if(!grid)return;
+  let card=[...grid.children].find(x=>x.querySelector('.eyebrow')?.textContent===b.symbol);
+  if(card){
+    let p=card.querySelector('.price');if(p)p.textContent=b.close.toLocaleString(undefined,{maximumFractionDigits:2});
+    let q=card.querySelector('.pill');if(q){q.textContent='LIVE';q.className='pill green'}
+  }
+}
+function render(){
+renderHome();renderChat();renderJournal();renderLessons();renderAdmin();renderAdminLists();renderAdminLessons();
+$('anns').innerHTML=d.ann.map(a=>`<div class="card"><span class="pill">${a.p}</span><h3>${a.t}</h3><p class="muted">${a.b}</p></div>`).join('');
+$('links').innerHTML=d.links.map(l=>`<div class="row"><div><b>${l.n}</b><div class="muted small">${l.d}</div></div><a class="btn primary" href="${l.u}" target="_blank" rel="noopener">Open</a></div>`).join('');
+$('meet').innerHTML=d.meet.map(m=>`<div class="card"><div class="eyebrow">${m.t}</div><h3>${m.n}</h3><p class="muted">${m.desc}</p>${m.l?`<a class="btn primary" href="${m.l}" target="_blank">Join Zoom</a>`:'<span class="pill">Link coming soon</span>'}</div>`).join('');
+if($('markets').classList.contains('active')){loadMarketCards();if(!lwChart)loadChart()}
+}
+let h=location.hash.slice(1);go(titles[h]?h:'home');loadMarketCards();startLive();window.addEventListener('resize',()=>{if(lwChart){let b=$('marketChart');lwChart.applyOptions({width:b.clientWidth,height:b.clientHeight})}});
+</script>
+</body>
+</html>
